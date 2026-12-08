@@ -1,0 +1,23 @@
+<?
+const blog=service_require("web/blog/blog");
+const {type,ip,user_agent}=input;
+if(type==="human"){
+	output.write("Ok, ja du bist doch kein Bot ich nehme es zurück, ich hole dich aus ignoredVisitors wieder raus deal? ;-)\n");
+	const NOW=Date.now();
+	const ignoredVisitor=blog.visitorsIgnore.find(item=>item[1]===ip&&item[2]===user_agent);
+	if(ignoredVisitor){
+		output.write("\nVor "+Math.round((NOW-ignoredVisitor[0])/1000)+" Sekunden als Bot erkannt.")
+		blog.visitorsIgnore=blog.visitorsIgnore.filter(item=>!item[1]===ip&&item[2]===user_agent);
+	}else output.write("\nNicht mehr als Bot erkannt.")
+	return;
+}
+if(user_agent.includes("bot")) output.write("Du bist ein BOT der sich anhand des user_agent's zu erkennen gibt\n")
+else output.write("Böser Bot! Du hast kein 'bot' im user_agent, wegen dir muss ich so etwas programmieren schäme dich!\n")
+
+const ignoredVisitor=blog.ignoreVisitor({ip:ip,browser:user_agent});
+if(ignoredVisitor) output.write('\nDu bist bereits auf meiner ignoredVisitor liste!!\n');
+else output.write('\nTja jetzt wurdest du also ignoredVisitor eingetragen, damit du nicht die zahl künstlich hoch treibst!\n');
+
+log("bot-detected: "+ip+" "+user_agent);
+?>
+Du wurdest zu unrecht ausgesperrt? was echt? glaub ich dir nicht! aber du kannst es mir beweisen indem du '?type=human' in die URL packst xD

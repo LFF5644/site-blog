@@ -13,10 +13,12 @@ const {
 	renameAsync,
 	existsAsync,
 	tofsStr,
-}=globals.functions;
+}=service_require("server/init/functions");
 
 const VISITOR_EXPIRE_TIME=1e3*60*60*5; // time that the visitor is in the visitors array (5H)
 const VISITOR_ONLINE_TIME=1e3*60*10; // time that the visitor have to read the blog unil he counts as new visitor (10M)
+const VISITOR_IGNORE_TIME=1e3*60*10; // time that the visitor is ignored, and dont count as visitor (if he was detected as bot!) (10M)
+// TODO best bot detection: VISITORS that access more than 1 article in 5s is a bot xD, bots dont count!
 
 let isStarting=false;
 
@@ -318,12 +320,17 @@ this.addFileToArticle=async(id,name,buffer)=>{
 }
 this.visitorAdd=({
 	articleId,
-	username, // null if user not logined
-	ip, bot,
+	username, // null if user not logged in
+	ip, bot, // will be removed in future, use "browser" instead (because rtjscomp version)
 	browser, // user_agent
 })=>{
 	if(!this.existArticle(articleId)) throw new Error("visitorAdd: articleId not exists: "+articleId);
+	
+	if(browser.includes("bot")) bot=true;
 	if(username==="lff"||bot) return; // to reduce visitors ;)
+	this.visitors=this.visitors.filter(item=>!this.visitorsIgnore.some(i=>i[1]===item[3]&&i[2]===item[4])); // entferne als visitors wenn ein ignored visitor!
+	if(this.visitorsIgnore.some(item=>item[1]===ip&&item[2]===browser)) return; // visitor is in visitorsIgnore
+
 	const now=Date.now();
 	const visitorObject=[now,articleId,username,ip,browser];
 
@@ -336,7 +343,7 @@ this.visitorAdd=({
 		const visitorAge=now-item[0];
 		if(visitorAge>VISITOR_EXPIRE_TIME){
 			if(!removed) remove.push(item[0]);
-			this.visitorCounters[item[1]]=(this.visitorCounters[item[1]]||0)+1; // adding one more visitor for artice
+			this.visitorCounters[item[1]]=(this.visitorCounters[item[1]]||0)+1; // adding one more visitor for Article
 			removed=true;
 			log("adding visitor permernently for: "+articleId);
 		}
@@ -381,6 +388,19 @@ this.getVisitors=(id,time)=>{ // returns number of visitors of an article.
 	const now=Date.now();
 	return this.visitors.filter(item=>item[1]===id&&(now-item[0])<time).length;
 }
+this.ignoreVisitor=({
+	ip, browser
+})=>{
+	// BLACKLISTED/IGNORED VISITOR: [LAST_SEEN, IP, BROWSER];
+	const NOW=Date.now();
+	this.visitorsIgnore=this.visitorsIgnore.filter(item=>NOW-item[0]<VISITOR_IGNORE_TIME) // remove form visitorsIgnore that older then 'VISITOR_IGNORE_TIME'
+
+	const ignoredVisitor=this.visitorsIgnore.find(item=>item[1]===ip&&item[2]===browser);
+	if(ignoredVisitor) ignoredVisitor[0]=NOW; // visitor is already in the ignore list, expand interval only
+	else this.visitorsIgnore.push([NOW,ip,browser]); // add ignore visitor
+
+	return Boolean(ignoredVisitor) // true = already known bot/ignored visitor.
+}
 
 this.start=async()=>{
 	this.articles=[];
@@ -388,6 +408,7 @@ this.start=async()=>{
 	this.articlesFunctionCache=[];
 	this.visitors=[];
 	this.visitorCounters={};
+	this.visitorsIgnore=[];
 	this.serviceUptime=Date.now();
 	isStarting=true;
 
@@ -396,7 +417,7 @@ this.start=async()=>{
 	await loadBlogArticlesFile();
 	await loadSavedArticleFile();
 
-	this.saveInterval=setInterval(this.save,1e3*20); // autosave all 20s
+	this.saveInterval=setInterval(this.save,1e3*60); // autosave all 60s
 
 	isStarting=false; // service started!
 }
