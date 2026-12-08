@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <!--CREATED 26.02.2025 AT 19:54--><?
-	const {
-		importHead,
-	}=globals.functions;
+	const {importHead}=service_require("server/init/environment");
 
 	const blog=service_require("web/blog/blog");
 	const account=service_require_try("server/account/account.new");
@@ -72,7 +70,7 @@
 <body>
 <?
 	if(article===undefined){
-?>	<h1>Blog-Artikel exestiert nicht!</h1>
+?>	<h1>Blog-Artikel existiert nicht!</h1>
 	<p>Der Artikel wurde nicht gefunden Tut mir leid :(</p>
 	<p>Du kannst aber zur <a href=/blog>Blog-Artikel-Übersicht</a> zurück.</p>
 	<p>Hast du einen Fehler oder Bug gefunden dann <a target=_blank href=//github.com/LFF5644/site-blog/issues/new>Melde</a> mir ihn gern.</p>
@@ -82,6 +80,7 @@
 ?>	<h1 class=articleTitle><?=article.title?></h1>
 	<p class=articleDescription><?=article.description?></p>
 	<div class=articleText><?=await blog.executeBlogArticleCode(article)?></div>
+	<p style=display:none;>Wenn du das Sieht bist du 100% ein BOT, glaubst mir nicht? <a href=/web/blog/bot-detector.api rel=follow>Nur Bots würden hier drauf klicken!</a></p>
 <?
 		const articleVisitors=blog.getVisitors(article.id);
 		blog.visitorAdd({
