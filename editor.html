@@ -1,10 +1,10 @@
 <?
-const {importHead}=globals.functions;
+const {importHead}=service_require("server/init/environment");
 const blog=service_require("web/blog/blog");
 const account=service_require_try("server/account/account.new");
 
 const permissions={
-	// set default permissions if account service offline or user not logined.
+	// set default permissions if account service offline or user not logged in.
 	editor: false,
 	post: false,
 	overwriteArticle: false,
@@ -242,7 +242,7 @@ else if(input.action==="post-edit"){
 					critical=1;
 					break;
 				default:
-					message="Es ist ein Unbekannter fehler aufgetreten!";
+					message="Es ist ein Unbekannter Fehler aufgetreten!";
 					error="unkown_error";
 					critical=2;
 					break;
@@ -286,13 +286,13 @@ else if(input.action==="post-edit"){
 		<p>Settings:  <span title="Client Basierte Einstellung">Auto-Scrollen <input type=checkbox checked id=autoScroll form=""></span></p>
 		<p class=actions>Aktionen: 
 			<input type=submit value="Artikel zwischenspeichern<?=!isArticleSaved?' (ÜBERSCHREIBEN)':''?>" title="Speichert auf Server">
-			<input type=submit value="Vorschau<?=!isArticleSaved?' (ÜBERSCHREIBEN)':''?>" title="<?=!isArticleSaved?'ACHTUNG: Überschreibt den Artiekel im Zwischenspeicher!&#10;':''?>Zeigt eine vorschau des Artikels wie vorm ausdrucken eines Dokuments." onclick="document.getElementById('form').view.value='saved-preview';">
+			<input type=submit value="Vorschau<?=!isArticleSaved?' (ÜBERSCHREIBEN)':''?>" title="<?=!isArticleSaved?'ACHTUNG: Überschreibt den Artikel im Zwischenspeicher!&#10;':''?>Zeigt eine vorschau des Artikels wie vorm ausdrucken eines Dokuments." onclick="document.getElementById('form').view.value='saved-preview';">
 <?
 		if(!isArticleSaved){
 ?>			<input type=submit value="Direkt Posten" title="Überschreibt nicht den Zwischenspeicher!" onclick="document.getElementById('form').action.value='post-edit';">
 <?		}
 		else if(isArticleSaved){
-?>			<button form="" onclick="if(!confirm('Zwischengespeicherten Artikel WIRKLICH Löschen???\n\nDIES KANN NICHT RÜCKGÄNIG GEMACHT WERDEN!!!')) return false; document.getElementById('form').action.value='delete-saved';document.getElementById('form').submit()">Zwischenspeicher Löschen!!!</button>
+?>			<button form="" onclick="if(!confirm('Zwischengespeicherten Artikel WIRKLICH Löschen???\n\nDIES KANN NICHT RÜCKGÄNGIG GEMACHT WERDEN!!!')) return false; document.getElementById('form').action.value='delete-saved';document.getElementById('form').submit()">Zwischenspeicher Löschen!!!</button>
 <?
 		}
 ?>		</p>
